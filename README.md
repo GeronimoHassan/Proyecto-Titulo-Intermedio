@@ -128,3 +128,25 @@ Patrones utilizados:
 
 Factura:
 Dado que por un tema de complejidad el sistema no se conecta a la API real de ARCA para generar la factura, generamos un PDF que simula la factura en el gestorFacturacion. Lo hicimos siguiendo un mock que hicimos para diseño de sistemas ./Factura_hotel.pdf
+
+## Portal del Huésped (QR)
+
+Durante la estadía, el huésped escanea un QR de su habitación y desde el celular ve sus consumos y su saldo, y puede pedir servicios (lavandería, sauna, bar, minibar). Los pedidos quedan pendientes hasta que recepción los confirma en **Pedidos**; recién ahí se cargan como consumo. El portal no admite pagos.
+
+- Recepción genera el QR en **Portal QR** (`/portal/generar`), por número de habitación o ID de estadía. Generarlo otra vez devuelve el mismo código. El QR deja de funcionar después del día del check-out.
+- Los pedidos se confirman o rechazan en **Pedidos** (`/portal/solicitudes`).
+
+### Escanear el QR desde un celular
+
+Por defecto el QR apunta a `localhost`, que en el celular no es la PC. Para probarlo desde un celular conectado a la misma red Wi-Fi:
+
+1. En `frontend/.env.local` poner la IP de la PC en la red (se ve con `ipconfig`, "Dirección IPv4"):
+   ```
+   NEXT_PUBLIC_BASE_URL=http://<IP-de-la-PC-en-la-red>:3000
+   ```
+   Solo cambia ese valor: `NEXT_PUBLIC_API_URL` sigue en `http://localhost:8080`. El celular solo habla con el puerto 3000 y el servidor de Next reenvía las consultas del portal al backend (`/portal-api/...`).
+2. Permitir el puerto 3000 en el Firewall de Windows (como administrador, en PowerShell):
+   ```
+   New-NetFirewallRule -DisplayName "Next.js 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow
+   ```
+3. Reiniciar `npm run dev` para que tome el cambio, y volver a generar el QR.

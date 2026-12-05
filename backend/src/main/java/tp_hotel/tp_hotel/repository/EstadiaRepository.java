@@ -22,5 +22,7 @@ public interface EstadiaRepository extends JpaRepository<Estadia, Integer> {
 
     @Query("SELECT e FROM Estadia e WHERE e.habitacion.numero = :numeroHabitacion AND e.checkIn < :checkOut AND e.checkOut > :checkIn")
     Estadia findByNumeroYRango(@Param("numeroHabitacion") String numeroHabitacion, @Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut);
+
+    Optional<Estadia> findByPortalToken(String portalToken);
 }
 

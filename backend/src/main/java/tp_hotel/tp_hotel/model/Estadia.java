@@ -61,4 +61,8 @@ public class Estadia {
     @ToString.Exclude
     @JsonIgnore
     private List<Factura> facturas = new ArrayList<>();
+
+    @Column(length = 36, unique = true)
+    @JsonIgnore
+    private String portalToken;
 }

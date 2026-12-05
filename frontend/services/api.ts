@@ -204,4 +204,90 @@ export const listadosService = {
   },
 };
 
+// ---- Portal del Huésped ----
+
+export type EstadoSolicitud = 'PENDIENTE' | 'CONFIRMADA' | 'RECHAZADA';
+
+export interface ConsumoPortalDTO {
+  descripcion: string;
+  monto: number;
+  cantidad: number;
+  fecha: string;
+}
+
+export interface ServicioPortalDTO {
+  id: number;
+  codigo: string;
+  nombre: string;
+  precioUnitario: number;
+  unidad: string;
+}
+
+export interface SolicitudServicioDTO {
+  id: number;
+  servicio: string;
+  nombreServicio: string;
+  cantidad: number;
+  precioUnitario: number;
+  estado: EstadoSolicitud;
+  fechaSolicitud: string;
+  idEstadia: number;
+  numeroHabitacion: string;
+  nombreTitular: string;
+}
+
+export interface PortalHuespedDTO {
+  numeroHabitacion: string;
+  categoriaHabitacion: string;
+  checkIn: string;
+  checkOut: string;
+  nombreTitular: string;
+  totalFactura: number;
+  totalPagado: number;
+  saldoPendiente: number;
+  estadoFactura: string;
+  consumos: ConsumoPortalDTO[];
+  servicios: ServicioPortalDTO[];
+  solicitudes: SolicitudServicioDTO[];
+}
+
+// Las rutas públicas pasan por el rewrite /portal-api de Next (mismo origen que la página),
+// así el celular del huésped solo necesita llegar al puerto 3000.
+const portalPublicoApi = axios.create({
+  baseURL: '/portal-api/huesped',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export const portalService = {
+  generarToken: async (estadiaId: number) => {
+    const response = await api.post<string>(`/portal/generar/${estadiaId}`);
+    return response.data;
+  },
+  listarPendientes: async () => {
+    const response = await api.get<SolicitudServicioDTO[]>('/portal/solicitudes/pendientes');
+    return response.data;
+  },
+  confirmarSolicitud: async (id: number) => {
+    const response = await api.post<SolicitudServicioDTO>(`/portal/solicitudes/${id}/confirmar`);
+    return response.data;
+  },
+  rechazarSolicitud: async (id: number) => {
+    const response = await api.post<SolicitudServicioDTO>(`/portal/solicitudes/${id}/rechazar`);
+    return response.data;
+  },
+  obtenerDatosPortal: async (token: string) => {
+    const response = await portalPublicoApi.get<PortalHuespedDTO>(`/${encodeURIComponent(token)}`);
+    return response.data;
+  },
+  solicitarServicio: async (token: string, servicio: string, cantidad: number) => {
+    const response = await portalPublicoApi.post<SolicitudServicioDTO>(
+      `/${encodeURIComponent(token)}/solicitudes`,
+      { servicio, cantidad }
+    );
+    return response.data;
+  },
+};
+
 export default api;
