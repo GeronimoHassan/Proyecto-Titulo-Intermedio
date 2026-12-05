@@ -1,31 +1,117 @@
-"# TP_deso" 
+# Hotel Premier - Sistema de Gestión Hotelera
 
-##Como ejecutar backend
-1) Tener instalado docker y abierto. Correr(en ./backend): docker-compose up -d
-2) Correr Spring Boot(en ./backend) con .\mvnw spring-boot:run
+Trabajo práctico de Diseño de Sistemas (UTN FRSF). Backend en Java + Spring Boot, base de datos MySQL en Docker y frontend en Next.js.
 
-##Como ejecutar frontend
-1) Posicionado en ./frontend ejecutar(en cmd): npm run dev
+## Requisitos
 
-##Ver tablas BD por consola.
-Abrir consola MySQL: docker exec -it tp_hotel_mysql mysql -u root -proot
-Seleccionar DB: USE tp_hotel_db;
-Mostrar tablas: SHOW TABLES;
-Mostrar una tabla: DESCRIBE nombre;
+- Docker Desktop abierto
+- Java 17 o superior (el backend usa Maven Wrapper, no hace falta instalar Maven)
+- Node.js 20 o superior y npm
 
-En la carpeta ./scripts hay datos de prueba para insertar en la BD.
-El orden de insercion de las tablas para respetar las FK es:
--usuarios
--huesped
--habitacion
--reservas
--estadias
--estadia_huespedes_invitados
--consumos
+## Puesta en marcha (en este orden)
 
-##
-Detener container (-v hace que ademas se borre toda la info de la BD):
-docker-compose down [-v] 
+### 1. Base de datos
+
+En `./backend`:
+
+```
+docker-compose up -d
+```
+
+Crea el contenedor `tp_hotel_mysql` (MySQL 8, usuario `root`, contraseña `root`, base `tp_hotel_db`, puerto 3306). Las tablas las crea Hibernate solas cuando arranca el backend.
+
+Si el contenedor no levanta con el error "ports are not available ... 3306", hay otro MySQL usando el puerto (por ejemplo el servicio de Windows). Abrir una consola como administrador y ejecutar `net stop MySQL80`, después `docker start tp_hotel_mysql`.
+
+### 2. Backend
+
+En `./backend`:
+
+```
+.\mvnw spring-boot:run
+```
+
+Queda en http://localhost:8080 (la API cuelga de `/api`). Hay que dejarlo corriendo y esperar a que termine de arrancar antes de cargar los datos de prueba, porque es quien crea las tablas.
+
+### 3. Datos de prueba
+
+Ejecutar desde la raíz del proyecto, en este orden por las claves foráneas:
+
+1. usuarios
+2. huesped
+3. habitacion
+4. reservas
+5. estadias
+6. estadia_huespedes_invitados
+7. consumos
+
+Una por una:
+
+```
+docker exec -i tp_hotel_mysql mysql -u root -proot tp_hotel_db < scripts_BD\usuarios.sql
+```
+
+O todas juntas en cmd de Windows:
+
+```
+for %f in (usuarios huesped habitacion reservas estadias estadia_huespedes_invitados consumos) do docker exec -i tp_hotel_mysql mysql -u root -proot tp_hotel_db < scripts_BD\%f.sql
+```
+
+En `./scripts_BD` también están `responsables_pago.sql` y `facturas_pagos_cheques.sql`, con datos opcionales para probar facturación.
+
+### 4. Frontend
+
+En `./frontend`, crear el archivo `.env.local` con:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8080
+```
+
+Después:
+
+```
+npm install
+npm run dev
+```
+
+Queda en http://localhost:3000.
+
+### 5. Iniciar sesión
+
+Usuarios de prueba cargados por `usuarios.sql`:
+
+| Usuario | Contraseña |
+|---|---|
+| gerohassan | 46492893 |
+| francarthery | 46296695 |
+| taiomarelli | 12345678 |
+
+La contraseña debe tener entre 8 y 100 caracteres.
+
+## Problemas frecuentes
+
+- **"Credenciales inválidas o error en el servidor" al loguearse:** revisar que el backend esté corriendo, que se hayan cargado los usuarios y que `frontend/.env.local` exista (reiniciar `npm run dev` después de crearlo o cambiarlo).
+- **El backend no conecta a la base:** verificar que el contenedor esté activo con `docker ps` y que no haya otro MySQL ocupando el puerto 3306.
+- **`El sistema no puede encontrar la ruta especificada` al cargar scripts:** los comandos de `scripts_BD` se ejecutan desde la raíz del proyecto, no desde `backend`.
+- **Los comandos se pegan dentro de `mysql>`:** escribir `exit` primero; los comandos de Docker van en la consola normal.
+
+## Base de datos desde consola
+
+```
+docker exec -it tp_hotel_mysql mysql -u root -proot
+USE tp_hotel_db;
+SHOW TABLES;
+DESCRIBE nombre_tabla;
+```
+
+## Reiniciar la base de datos desde cero
+
+```
+cd backend
+docker-compose down -v
+docker-compose up -d
+```
+
+`-v` borra todos los datos. Después volver a levantar el backend (para que cree las tablas) y cargar los scripts de nuevo. Para detener el contenedor sin borrar datos: `docker-compose down`.
 
 -------------Aclaraciones entrega TP--------------------
 Aclaracion frontend
