@@ -39,10 +39,12 @@ Ejecutar desde la raíz del proyecto, en este orden por las claves foráneas:
 1. usuarios
 2. huesped
 3. habitacion
-4. reservas
-5. estadias
-6. estadia_huespedes_invitados
-7. consumos
+4. responsables_pago
+5. reservas
+6. estadias
+7. estadia_huespedes_invitados
+8. consumos
+9. facturas_pagos_cheques (opcional: carga facturas, pagos y cheques para probar los listados; usa ids fijos, por lo que solo se carga sobre una base sin facturas ni responsables previos)
 
 Una por una:
 
@@ -53,10 +55,10 @@ docker exec -i tp_hotel_mysql mysql -u root -proot tp_hotel_db < scripts_BD\usua
 O todas juntas en cmd de Windows:
 
 ```
-for %f in (usuarios huesped habitacion reservas estadias estadia_huespedes_invitados consumos) do docker exec -i tp_hotel_mysql mysql -u root -proot tp_hotel_db < scripts_BD\%f.sql
+for %f in (usuarios huesped habitacion responsables_pago reservas estadias estadia_huespedes_invitados consumos facturas_pagos_cheques) do docker exec -i tp_hotel_mysql mysql -u root -proot tp_hotel_db < scripts_BD\%f.sql
 ```
 
-En `./scripts_BD` también están `responsables_pago.sql` y `facturas_pagos_cheques.sql`, con datos opcionales para probar facturación.
+`responsables_pago.sql` y `facturas_pagos_cheques.sql` cargan datos para probar facturación y listados; si no los necesitás, podés omitirlos (en ese caso salteá `facturas_pagos_cheques`, que depende de los responsables).
 
 ### 4. Frontend
 
