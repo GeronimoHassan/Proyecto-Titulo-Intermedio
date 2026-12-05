@@ -193,36 +193,6 @@ export const notaCreditoService = {
   }
 };
 
-export interface ConsumoPortalDTO {
-  descripcion: string;
-  monto: number;
-  fecha: string;
-}
-
-export interface PortalHuespedDTO {
-  numeroHabitacion: string;
-  categoriaHabitacion: string;
-  checkIn: string;
-  checkOut: string;
-  nombreTitular: string;
-  totalFactura: number;
-  totalPagado: number;
-  saldoPendiente: number;
-  estadoFactura: string;
-  consumos: ConsumoPortalDTO[];
-}
-
-export const portalService = {
-  generarToken: async (estadiaId: number) => {
-    const response = await api.post<string>(`/portal/generar/${estadiaId}`);
-    return response.data;
-  },
-  obtenerDatosPortal: async (token: string) => {
-    const response = await api.get<PortalHuespedDTO>(`/portal/huesped/${token}`);
-    return response.data;
-  },
-};
-
 export const listadosService = {
   listarCheques: async (desde: string, hasta: string) => {
     const response = await api.get('/listados/cheques', { params: { desde, hasta } });
