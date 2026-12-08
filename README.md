@@ -115,22 +115,6 @@ docker-compose up -d
 
 `-v` borra todos los datos. Después volver a levantar el backend (para que cree las tablas) y cargar los scripts de nuevo. Para detener el contenedor sin borrar datos: `docker-compose down`.
 
--------------Aclaraciones entrega TP--------------------
-Aclaracion frontend
-Con nuestro grupo mantuvimos el frontend y backend separados en dos repositorios desde un inicio. Para cumplir con la entrega, la cual pide un solo repositorio, juntamos todo en el repositorio del backend. Por eso aparecera como que el frontend se hizo en un solo commit. El repositorio real es (rama deso-final):
-https://github.com/francarthery/front_tp_deso
-
-
-Patrones utilizados:
---Factory: Para abstraer la creacion de Pagos sin exponer la logica de creacion al cliente. Strategy Factory devuelve la estrategia de validacion adecuada segun el tipo de pago.
---Strategy: Permite definir una familia de algoritmos para la validacion de pago. Si el sistema fuera real, utilizando esta arquitectura se podria agregar un metodo "realizarPago" que dependiendo del tipo de pago cumpla las funciones correspondientes. Por ejemplo, en pago con tarjeta conectar con el banco.
---Singleton: El strategyFactory tiene un bloque estatico que inicializa las estrategias, creando y manteniendo una unica entidad de cada una. Ademas, al utilizar utilizar Spring Boot con inyeccion de dependencias, este maneja beans de las clases en forma de singleton.
---DTO: se utilizan objetos simples para transferir datos entre las capas de aplicacion y hacia el cliente, evitando exponer las entidades de la BD directamente.
-
-
-Factura:
-Dado que por un tema de complejidad el sistema no se conecta a la API real de ARCA para generar la factura, generamos un PDF que simula la factura en el gestorFacturacion. Lo hicimos siguiendo un mock que hicimos para diseño de sistemas ./Factura_hotel.pdf
-
 ## Portal del Huésped (QR)
 
 Durante la estadía, el huésped escanea un QR de su habitación y desde el celular ve sus consumos y su saldo, y puede pedir servicios (lavandería, sauna, bar, minibar). Los pedidos quedan pendientes hasta que recepción los confirma en **Pedidos**; recién ahí se cargan como consumo. El portal no admite pagos.
@@ -152,3 +136,22 @@ Por defecto el QR apunta a `localhost`, que en el celular no es la PC. Para prob
    New-NetFirewallRule -DisplayName "Next.js 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow
    ```
 3. Reiniciar `npm run dev` para que tome el cambio, y volver a generar el QR.
+
+## Aclaraciones de la entrega
+
+### Frontend
+
+Desde el inicio trabajamos con el frontend y el backend en dos repositorios separados. Para cumplir con la entrega, que pide un único repositorio, juntamos todo en el repositorio del backend; por eso el frontend aparece como un solo commit. El repositorio original del frontend está en la rama `deso-final`:
+
+https://github.com/francarthery/front_tp_deso
+
+### Patrones utilizados
+
+- **Factory:** abstrae la creación de pagos sin exponer la lógica de creación al cliente. `StrategyFactory` devuelve la estrategia de validación adecuada según el tipo de pago.
+- **Strategy:** define una familia de algoritmos para la validación del pago. En un sistema real, esta arquitectura permitiría agregar un método `realizarPago` que, según el tipo de pago, cumpla las funciones correspondientes (por ejemplo, conectarse con el banco en el pago con tarjeta).
+- **Singleton:** `StrategyFactory` tiene un bloque estático que inicializa las estrategias, creando y manteniendo una única instancia de cada una. Además, al usar Spring Boot con inyección de dependencias, los beans de las clases se manejan como singletons.
+- **DTO:** se usan objetos simples para transferir datos entre las capas de la aplicación y hacia el cliente, evitando exponer las entidades de la base de datos directamente.
+
+### Factura
+
+Por un tema de complejidad, el sistema no se conecta a la API real de ARCA para generar la factura. En su lugar, `GestorFacturacion` genera un PDF que la simula, siguiendo el mock que armamos para Diseño de Sistemas (`./Factura_hotel.pdf`).
