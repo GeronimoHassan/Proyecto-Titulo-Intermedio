@@ -16,8 +16,24 @@ import tp_hotel.tp_hotel.model.TipoFactura;
 
 @Repository
 public interface FacturaRepository extends JpaRepository<Factura, Integer> {
-    @Query("SELECT MAX(f.numero) FROM Factura f WHERE f.tipo = :tipo")
-    String findUltimoNumeroPorTipo(TipoFactura tipo);
+    @Query("SELECT f.numero FROM Factura f WHERE f.tipo = :tipo")
+    List<String> findNumerosPorTipo(@Param("tipo") TipoFactura tipo);
+
+    /**
+     * Devuelve el mayor número de factura del tipo, solo con dígitos (ej. "0000000007"),
+     * o null si no hay facturas. Ignora prefijos como "B-" en números cargados por scripts
+     * y compara numéricamente (no como texto).
+     */
+    default String findUltimoNumeroPorTipo(TipoFactura tipo) {
+        return findNumerosPorTipo(tipo).stream()
+                .filter(n -> n != null)
+                .map(n -> n.replaceAll("\\D", ""))
+                .filter(n -> !n.isEmpty())
+                .map(Long::parseLong)
+                .max(Long::compare)
+                .map(n -> String.format("%010d", n))
+                .orElse(null);
+    }
     Optional<Factura> findByNumero(String numero);
 
     List<Factura> findByEstado(EstadoFactura estado);
