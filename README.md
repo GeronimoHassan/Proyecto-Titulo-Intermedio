@@ -83,9 +83,8 @@ Usuarios de prueba cargados por `usuarios.sql`:
 
 | Usuario | Contraseña |
 |---|---|
-| gerohassan | 46492893 |
-| francarthery | 46296695 |
-| taiomarelli | 12345678 |
+| admin.demo | hotel1234 |
+| conserje.demo | hotel1234 |
 
 La contraseña debe tener entre 8 y 100 caracteres.
 

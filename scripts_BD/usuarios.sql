@@ -1,10 +1,7 @@
 INSERT INTO usuario (username, password, rol) VALUES
--- Administradores del sistema
-('francarthery', '46296695', 'ADMINISTRADOR'),
-('taiomarelli', '12345678', 'ADMINISTRADOR'),
-('masterlauty01', '46297001', 'ADMINISTRADOR'),
-('gerohassan', '46492893', 'ADMINISTRADOR'),
-('dodo', '12346578', 'ADMINISTRADOR'),
+-- Usuarios de prueba para iniciar sesión
+('admin.demo', 'hotel1234', 'ADMINISTRADOR'),
+('conserje.demo', 'hotel1234', 'CONSERJE'),
 
 -- Conserjes (Turno Mañana)
 ('conserje.ana', '123456', 'CONSERJE'),
